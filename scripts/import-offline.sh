@@ -13,8 +13,8 @@ if [[ -n "$ARCHIVE" ]]; then
     [[ -f "$ARCHIVE" ]] || die "Archive not found: $ARCHIVE"
     if [[ -f "${ARCHIVE}.sha256" ]]; then
         log_info "Verifying archive checksum..."
-        ( cd "$(dirname "$ARCHIVE")" && sha256sum -c "$(basename "${ARCHIVE}.sha256")" ) \
-            || die "Archive checksum mismatch - the transfer may be corrupt. Re-copy the file."
+        (cd "$(dirname "$ARCHIVE")" && sha256sum -c "$(basename "${ARCHIVE}.sha256")") ||
+            die "Archive checksum mismatch - the transfer may be corrupt. Re-copy the file."
     else
         log_warn "No .sha256 sidecar found for the archive - skipping archive-level checksum check."
     fi

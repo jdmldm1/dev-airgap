@@ -18,11 +18,13 @@ else
     C_OK=""
 fi
 
-log_info()  { printf '%s[INFO]%s  %s\n'  "$C_INFO" "$C_RESET" "$*"; }
-log_warn()  { printf '%s[WARN]%s  %s\n'  "$C_WARN" "$C_RESET" "$*" >&2; }
-log_error() { printf '%s[ERROR]%s %s\n' "$C_ERR"  "$C_RESET" "$*" >&2; }
-log_ok()    { printf '%s[ OK ]%s  %s\n'  "$C_OK"   "$C_RESET" "$*"; }
-die()       { log_error "$*"; exit 1; }
+log_info() { printf '%s[INFO]%s  %s\n' "$C_INFO" "$C_RESET" "$*"; }
+log_warn() { printf '%s[WARN]%s  %s\n' "$C_WARN" "$C_RESET" "$*" >&2; }
+log_error() { printf '%s[ERROR]%s %s\n' "$C_ERR" "$C_RESET" "$*" >&2; }
+log_ok() { printf '%s[ OK ]%s  %s\n' "$C_OK" "$C_RESET" "$*"; }
+die() {
+    log_error "$*"; exit 1
+}
 
 require_cmd() {
     command -v "$1" >/dev/null 2>&1 || die "Required command '$1' not found on PATH."
@@ -49,7 +51,7 @@ load_env() {
 container_name_for() {
     case "$1" in
         dev-box) echo "airgap-dev" ;;
-        *)           echo "$1" ;;
+        *) echo "$1" ;;
     esac
 }
 
@@ -60,14 +62,18 @@ compose_cmd() {
 wait_for_health() {
     local name="$1" timeout="${2:-180}" waited=0
     log_info "Waiting for ${name} to become healthy (timeout ${timeout}s)..."
-    while (( waited < timeout )); do
+    while ((waited < timeout)); do
         local status
         status="$(docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}no-healthcheck{{end}}' "${name}" 2>/dev/null || echo "missing")"
         case "$status" in
-            healthy)        log_ok "${name} is healthy."; return 0 ;;
-            no-healthcheck) log_ok "${name} is running (no healthcheck defined)."; return 0 ;;
-            unhealthy)      log_warn "${name} reported unhealthy, still waiting..." ;;
-            missing)        log_warn "${name} container not found yet..." ;;
+            healthy)
+                log_ok "${name} is healthy."; return 0
+                ;;
+            no-healthcheck)
+                log_ok "${name} is running (no healthcheck defined)."; return 0
+                ;;
+            unhealthy) log_warn "${name} reported unhealthy, still waiting..." ;;
+            missing) log_warn "${name} container not found yet..." ;;
         esac
         sleep 3
         waited=$((waited + 3))

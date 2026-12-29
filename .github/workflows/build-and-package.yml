@@ -33,10 +33,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Free disk space
-        uses: jlumbroso/free-disk-space@v1.3.1
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6  # v2.0.0
         with:
           tool-cache: true
           android: true
@@ -70,17 +72,15 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
 
       - name: Build image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
         with:
           context: .
           file: docker/dev/Dockerfile
           tags: airgap-dev:local
           load: true
-          cache-from: type=gha,scope=devbox-base
-          cache-to: type=gha,mode=max,scope=devbox-base
           build-args: |
             GO_VERSION=${{ env.GO_VERSION }}
             GOPLS_VERSION=${{ env.GOPLS_VERSION }}
@@ -113,7 +113,7 @@ jobs:
         run: docker compose -f compose.yml down --volumes
 
       - name: Install Zarf
-        uses: zarf-dev/setup-zarf@main
+        uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae  # v1.0.1
         with:
           version: v${{ env.ZARF_VERSION }}
 
@@ -128,7 +128,7 @@ jobs:
           (cd dist && sha256sum zarf-package-dev-box-amd64-*.tar.zst > SHA256SUMS)
 
       - name: Upload package artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: zarf-package-dev-box-amd64
           path: |
@@ -138,8 +138,8 @@ jobs:
 
       - name: Attach package to release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dist/zarf-package-dev-box-amd64-*.tar.zst
-            dist/SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+          gh release upload "$GITHUB_REF_NAME" dist/zarf-package-dev-box-amd64-*.tar.zst dist/SHA256SUMS --clobber

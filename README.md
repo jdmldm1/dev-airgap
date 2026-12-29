@@ -1,6 +1,6 @@
 # Dev-Box
 
-Air-gapped dev environment in a single image (Azure Linux 3.0), shipped as a Zarf package or a Compose tar bundle.
+Air-gapped dev environment in a single container, shipped as a Zarf package or a Compose tar bundle.
 
 **Included:** code-server (port `8080`) with Go and C# extensions, Go (`dlv`, `gopls`, `staticcheck`, `goimports`, `gofumpt`), .NET SDK (`csharp-ls`), Zarf, `git`, `gcc`/`make`, `curl`, `tcpdump`, `ssh`, `vi`.
 

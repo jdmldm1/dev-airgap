@@ -19,9 +19,12 @@ spec:
         checksum/settings: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
       securityContext:
+        runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: dev-box
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"

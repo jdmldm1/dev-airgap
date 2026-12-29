@@ -1,10 +1,8 @@
-ARG AZURELINUX_VERSION=3.0
-
 # ---------------------------------------------------------------------------
 # Stage "go": base OS, Go toolchain + dev tools, Zarf, code-server + Go ext.
 # Build with --target go for the smaller Go-only image.
 # ---------------------------------------------------------------------------
-FROM mcr.microsoft.com/azurelinux/base/core:${AZURELINUX_VERSION} AS go
+FROM mcr.microsoft.com/azurelinux/base/core:3.0@sha256:3d80808f5246bec33b0ba1c13c11ae5639fb322520b4781a8ca8e061e3817cf9 AS go
 
 ARG TARGETARCH=amd64
 ARG GO_VERSION
@@ -90,6 +88,7 @@ ARG GOLANG_EXT_VERSION
 
 USER root
 
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN curl -fsSL https://code-server.dev/install.sh | sh -s -- \
         --method standalone \
         --version "${CODE_SERVER_VERSION}" \
@@ -118,6 +117,7 @@ RUN mkdir -p /home/dev/.local/share/code-server/User \
 LABEL org.opencontainers.image.title="airgap-dev" \
       org.opencontainers.image.description="Air-gapped dev box: code-server, Go, Zarf, tcpdump"
 
+# hadolint ignore=DL3025
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8080/healthz || exit 1
 
@@ -172,5 +172,5 @@ RUN set -eux; \
 
 LABEL org.opencontainers.image.description="Air-gapped dev box: code-server, Go, .NET, Zarf, tcpdump"
 
-USER dev
+USER 1000:1000
 WORKDIR /home/dev

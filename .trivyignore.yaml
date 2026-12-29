@@ -1,0 +1,25 @@
+misconfigurations:
+  - id: KSV-0001
+    paths: [charts/dev-box/templates/deployment.yaml]
+    statement: The dev user relies on sudo (package installs, tcpdump), which needs privilege escalation.
+  - id: KSV-0003
+    paths: [charts/dev-box/templates/deployment.yaml]
+    statement: sudo needs the default capabilities (setuid, setgid, net_raw for tcpdump).
+  - id: KSV-0004
+    paths: [charts/dev-box/templates/deployment.yaml]
+    statement: sudo needs the default capabilities (setuid, setgid, net_raw for tcpdump).
+  - id: KSV-0106
+    paths: [charts/dev-box/templates/deployment.yaml]
+    statement: sudo needs the default capabilities (setuid, setgid, net_raw for tcpdump).
+  - id: KSV-0014
+    paths: [charts/dev-box/templates/deployment.yaml]
+    statement: A development environment installs tools and writes caches across the filesystem.
+  - id: KSV-0020
+    paths: [charts/dev-box/templates/deployment.yaml]
+    statement: UID 1000 is the image's dev user and owns its home directory.
+  - id: KSV-0021
+    paths: [charts/dev-box/templates/deployment.yaml]
+    statement: GID 1000 is the image's dev group.
+  - id: KSV-0110
+    paths: [charts/dev-box/templates/deployment.yaml]
+    statement: The namespace is chosen at deploy time by Zarf or helm --namespace.

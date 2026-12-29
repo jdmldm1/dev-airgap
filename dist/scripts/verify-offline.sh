@@ -11,7 +11,7 @@ require_cmd sha256sum
 [[ -f "$SUMS_FILE" ]] || die "Checksum manifest '${SUMS_FILE}' not found - bundle is incomplete or corrupt."
 
 log_info "Verifying checksums in ${SUMS_FILE}..."
-if ( cd "$BUNDLE_DIR" && sha256sum -c checksums/SHA256SUMS ); then
+if (cd "$BUNDLE_DIR" && sha256sum -c checksums/SHA256SUMS); then
     log_ok "Bundle verified OK: every file matches its recorded checksum."
     if [[ -f "${BUNDLE_DIR}/manifests/version-manifest.json" ]]; then
         log_info "Bundle version manifest:"
